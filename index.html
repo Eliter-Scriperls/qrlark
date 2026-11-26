@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cetak Label Unit</title>
+  <style>
+    /* Pengaturan ukuran kertas thermal (contoh: lebar 58mm, sesuaikan jika memakai 80mm atau 100mm) */
+    @page {
+      size: 58mm auto;
+      margin: 0;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      width: 54mm;
+      margin: 2mm auto;
+      padding: 0;
+      color: #000;
+    }
+    .label-box {
+      border: 1.5px solid #000;
+      padding: 6px;
+      text-align: center;
+    }
+    .order-number {
+      font-size: 22px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+      border-bottom: 1px dashed #000;
+      padding-bottom: 4px;
+    }
+    .qr-code {
+      width: 110px;
+      height: 110px;
+      margin: 6px auto;
+      display: block;
+    }
+    .info {
+      font-size: 11px;
+      text-align: left;
+      line-height: 1.4;
+      margin-top: 6px;
+      border-top: 1px dashed #000;
+      padding-top: 4px;
+    }
+    .info div {
+      margin-bottom: 2px;
+    }
+    .btn-print {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      margin-top: 12px;
+      background: #1677ff;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    /* Sembunyikan tombol saat dicetak */
+    @media print {
+      .no-print {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="label-box">
+    <div class="order-number" id="order">-</div>
+    <img id="qr" class="qr-code" alt="QR Code" />
+    <div class="info">
+      <div><strong>Drop:</strong> <span id="time">-</span></div>
+      <div><strong>Unit by:</strong> <span id="bring">-</span></div>
+      <div><strong>Lokasi:</strong> <span id="lokasi">-</span></div>
+    </div>
+  </div>
+
+  <button class="btn-print no-print" onclick="window.print()">🖨️ Cetak Label</button>
+
+  <script>
+    // Mengambil data dari parameter URL
+    const params = new URLSearchParams(window.location.search);
+    const order = params.get('order') || '-';
+    const time = params.get('time') || '-';
+    const bring = params.get('bring') || '-';
+    const lokasi = params.get('lokasi') || '-';
+    const qrUrl = params.get('qr') || `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(order)}`;
+
+    // Menampilkan data ke template label
+    document.getElementById('order').textContent = order;
+    document.getElementById('time').textContent = time;
+    document.getElementById('bring').textContent = bring;
+    document.getElementById('lokasi').textContent = lokasi;
+    document.getElementById('qr').src = qrUrl;
+
+    // Otomatis memunculkan dialog print setelah QR Code selesai dimuat
+    document.getElementById('qr').onload = function() {
+      if (order !== '-') {
+        setTimeout(() => window.print(), 300);
+      }
+    };
+  </script>
+
+</body>
+</html>
